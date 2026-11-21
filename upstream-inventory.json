@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-08T11:26:14.481Z",
-  "upstreamVersion": "3.8.0",
+  "generatedAt": "2026-11-21T12:22:21.464Z",
+  "upstreamVersion": "3.12.1",
   "scenario": "parent",
   "note": "promptGuidelines for `subagent` are captured at registration; upstream splices the same live array at session_start (adds the authenticated model catalog as the last line and swaps the model-choice bullets when task preferences exist).",
   "registrationCalls": [
@@ -23,6 +23,10 @@
     {
       "kind": "tool",
       "name": "worktree_remove"
+    },
+    {
+      "kind": "event",
+      "event": "session_shutdown"
     },
     {
       "kind": "tool",
@@ -83,6 +87,10 @@
     {
       "kind": "renderer",
       "name": "subagent_status"
+    },
+    {
+      "kind": "renderer",
+      "name": "subagent_notice"
     },
     {
       "kind": "renderer",
@@ -152,8 +160,8 @@
     {
       "name": "subagents_write_task_models",
       "label": "Write task model preferences",
-      "description": "Validate and atomically replace models.tasks and models.tasksMeta in the durable Pi agent config, preserving unrelated settings. Supported categories: coding, review, recon, qa, architecture, docs. Partial nonempty categories are accepted; omitted categories are removed. Rejects duplicate exact refs within a category. Review the active authenticated registry and existing preferences first. Optional expectedConfigRevision makes the write conditional: it fails without replacing configuration when the config file no longer matches the revision the proposal was read from. Optional basis records what the ranking rests on; its kind must equal tasksMeta.method, and it is returned but not saved. Cooperating writes are serialized and fail on contention rather than waiting. Returns normalized saved preferences, missing categories, the configRevision of the written file, and any basis; reload required.",
-      "descriptionChars": 904,
+      "description": "Validate task preferences, show exact before/after for user approval, then atomically replace models.tasks, models.tasksThinking and models.tasksMeta in the durable Pi agent config, preserving unrelated settings. Every call shows exact before/after for changed categories and requires user approval through a refusal-first selector (60-second timeout), even when another extension already approved it. No-UI, print/JSON and child sessions are refused without writing. Supported categories: coding, review, recon, qa, architecture, docs. Partial nonempty categories are accepted; omitted categories are removed. Rejects duplicate exact refs within a category. Review the active authenticated registry and existing preferences first. Optional expectedConfigRevision also binds the proposal's starting revision: it fails without replacing configuration when the config file no longer matches the revision the proposal was read from. Optional basis records what the ranking rests on; its kind must equal tasksMeta.method, and it is returned but not saved. Concurrent approvals refuse immediately rather than stack. The full replacement bytes and real directory are prepared before approval and rechecked before rename. New files disclose their minimal status/models seed. Cooperating writes use an advisory lock, not a filesystem authorization boundary. Returns normalized saved preferences, missing categories, the configRevision of the written file, and any basis; reload required.",
+      "descriptionChars": 1479,
       "promptSnippet": null,
       "promptSnippetChars": 0,
       "promptGuidelines": null,
@@ -226,6 +234,212 @@
               }
             }
           },
+          "tasksThinking": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "description": "Category thinking, clamped per fallback candidate. Replaces the map when supplied ({} clears and removes it); omitted or null preserves thinking for retained categories. Entries require a submitted task category.",
+                "type": "object",
+                "properties": {
+                  "coding": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "recon": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "qa": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "architecture": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "docs": {
+                    "anyOf": [
+                      {
+                        "const": "off",
+                        "type": "string"
+                      },
+                      {
+                        "const": "minimal",
+                        "type": "string"
+                      },
+                      {
+                        "const": "low",
+                        "type": "string"
+                      },
+                      {
+                        "const": "medium",
+                        "type": "string"
+                      },
+                      {
+                        "const": "high",
+                        "type": "string"
+                      },
+                      {
+                        "const": "xhigh",
+                        "type": "string"
+                      },
+                      {
+                        "const": "max",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tasksMeta": {
             "type": "object",
             "required": [
@@ -251,7 +465,7 @@
             }
           },
           "expectedConfigRevision": {
-            "description": "Revision of the config the proposal was read from: \"sha256:\" plus 64 lowercase hex digits of the exact file bytes, or \"missing\" when the file is absent. A mismatch fails without writing; re-read, re-propose, and re-approve. Omit for an unconditional write.",
+            "description": "Revision of the config the proposal was read from: \"sha256:\" plus 64 lowercase hex digits of the exact file bytes, or \"missing\" when the file is absent. A mismatch fails without writing; re-read, re-propose, and re-approve. Omit to propose against the current config; user approval still binds the exact snapshot shown.",
             "anyOf": [
               {
                 "const": "missing",
@@ -324,7 +538,7 @@
           }
         }
       },
-      "parametersChars": 2379,
+      "parametersChars": 4306,
       "outputSchema": null,
       "outputSchemaChars": 0,
       "executionMode": null,
@@ -333,25 +547,25 @@
       "hasPrepareArguments": false,
       "hasRenderCall": false,
       "hasRenderResult": false,
-      "totalStaticChars": 3283
+      "totalStaticChars": 5785
     },
     {
       "name": "subagent",
       "label": "Subagent",
-      "description": "Launch a Pi subagent in a terminal pane, or in a new managed Git worktree when `worktree` is set. Use a plain pane for read-only work and for a single writer, and worktrees only for parallel writers. A worktree starts from the committed HEAD, without uncommitted parent changes, and is retained after the run for parent review. To inspect one, use a plain pane with cwd set to its path. The call returns at once and the result arrives later as a new message. Do not poll or guess the result; end the turn or do other independent work.",
-      "descriptionChars": 534,
-      "promptSnippet": "Launch a Pi subagent in a pane or managed Git worktree; its result arrives later as a new message",
-      "promptSnippetChars": 97,
+      "description": "Launch a Pi subagent in a legacy Herdr pane or local Core terminal. Managed worktrees require legacy Herdr; Core runs in the background without Desktop Agents tabs or sidebar integration. Use an ordinary child for read-only work and a single writer, and worktrees only for parallel writers. A worktree starts from the committed HEAD, without uncommitted parent changes, and is retained after the run for parent review. To inspect one, use an ordinary child with cwd set to its path. The call returns at once and the result arrives later as a new message. Do not poll or guess the result; end the turn or do other independent work.",
+      "descriptionChars": 630,
+      "promptSnippet": "Launch a Pi subagent in Herdr or Core; its result arrives later as a new message",
+      "promptSnippetChars": 80,
       "promptGuidelines": [
         "Act as the coordinator. Give each child one bounded outcome: goal, allowed files, verification, and whether to commit. Keep dependent writes sequential and parallelize only independent tasks.",
         "Children do not push, merge, deploy, or launch further agents unless their task allows it. Review each result or worktree yourself (diff against the reported base, run the relevant tests). Integration and cleanup are yours.",
         "For orchestrated subagent work, explicitly set both model and thinking for every child: first choose a fast, mid, or frontier provider-family tier matched to task complexity, then set thinking within that model's supported range.",
         "Use fast tier for bounded mechanical work and recon, mid tier for ordinary implementation or review, and frontier tier for architecture, security, hard diagnosis, or adversarial review. Use minimal/low thinking for mechanical work, medium for ordinary work, and high+ for hard work.",
-        "Omitting model and thinking still inherits the parent runtime, but this is a discouraged fallback for orchestrated children.",
+        "Without configured model or thinking defaults, omitted fields inherit the parent runtime; this is a discouraged fallback for orchestrated children.",
         "Before launching a new group of subagents, choose a short task slug and name each new child <task>-<role>[-n], for example login-api or login-test2. Use only plan, research, ui, api, build, test, review, browser, security, perf, or merge as roles; leave existing names unchanged. After the final launch, print a markdown table with the header row `| name | agent kind | role | model | worktree |`, the separator row `|---|---|---|---|---|`, and one row per child (worktree `none` when there is none), then use each name in prompts, handoffs, and results.",
         "Authenticated subagent model catalog becomes available after session start."
       ],
-      "promptGuidelinesChars": 1700,
+      "promptGuidelinesChars": 1723,
       "parameters": {
         "type": "object",
         "required": [
@@ -360,7 +574,7 @@
         ],
         "properties": {
           "name": {
-            "description": "Short label shown in the widget and pane title.",
+            "description": "Short label shown in the widget and legacy pane title.",
             "type": "string"
           },
           "task": {
@@ -380,7 +594,7 @@
             "type": "string"
           },
           "thinking": {
-            "description": "Pi thinking level, within the chosen model's supported range. Use low for mechanical work, medium for ordinary work, and high+ for hard work.",
+            "description": "Pi thinking level, within the chosen model's supported range. Overrides task-category thinking (clamped per candidate), then role thinking, then parent. Use low for mechanical work, medium for ordinary work, and high+ for hard work.",
             "anyOf": [
               {
                 "const": "off",
@@ -425,7 +639,7 @@
             "type": "string"
           },
           "worktree": {
-            "description": "Run in a new managed Git worktree. Omit or pass null for a plain pane in cwd.",
+            "description": "New managed Git worktree (legacy Herdr only, not Core). Omit or pass null for an ordinary child in cwd.",
             "anyOf": [
               {
                 "type": "object",
@@ -455,6 +669,10 @@
           },
           "persistent": {
             "description": "Keep the child alive between tasks. Send later tasks with subagent_send.",
+            "type": "boolean"
+          },
+          "notify": {
+            "description": "Persistent only. Give the specialist caller_notify, so it can wake you between tasks when something changes (at most 50 notices, rate-limited). Default false.",
             "type": "boolean"
           },
           "accept": {
@@ -497,7 +715,7 @@
           }
         }
       },
-      "parametersChars": 3618,
+      "parametersChars": 3945,
       "outputSchema": null,
       "outputSchemaChars": 0,
       "executionMode": null,
@@ -506,7 +724,7 @@
       "hasPrepareArguments": false,
       "hasRenderCall": true,
       "hasRenderResult": true,
-      "totalStaticChars": 5949
+      "totalStaticChars": 6378
     },
     {
       "name": "subagent_send",
@@ -617,8 +835,8 @@
     {
       "name": "subagent_cancel",
       "label": "Cancel Subagent",
-      "description": "Cancel a running non-persistent subagent, including an interrupted one. The host stops its process and delivers exactly one cancelled result, with no model fallback, retry, or recovery. Do not poll for it. A plain pane closes. A worktree child keeps the workspace, checkout, commits, and manifest. Returns confirmed, requested (launch still in flight), unconfirmed (still running; call again), or already-terminal. Persistent specialists are rejected; use subagent_stop.",
-      "descriptionChars": 470,
+      "description": "Cancel a running non-persistent subagent, including an interrupted one. The host stops its process and delivers exactly one cancelled result, with no model fallback, retry, or recovery. Do not poll for it. A legacy pane closes; Core confirms exit and removes its terminal record after delivery. A worktree child keeps the workspace, checkout, commits, and manifest. Returns confirmed, requested (launch still in flight), unconfirmed (still running; call again), or already-terminal. Persistent specialists are rejected; use subagent_stop.",
+      "descriptionChars": 538,
       "promptSnippet": "Cancel a running non-persistent subagent; one cancelled result arrives later",
       "promptSnippetChars": 76,
       "promptGuidelines": null,
@@ -645,7 +863,7 @@
       "hasPrepareArguments": false,
       "hasRenderCall": true,
       "hasRenderResult": true,
-      "totalStaticChars": 732
+      "totalStaticChars": 800
     },
     {
       "name": "subagents_list",
@@ -674,10 +892,10 @@
     {
       "name": "subagent_resume",
       "label": "Resume Subagent",
-      "description": "Resume a saved subagent session in a new terminal pane, to continue a cancelled run or send follow-up work. It does not reattach a retained worktree; continue that work in the existing workspace. The call returns at once and the result arrives later as a message. Do not poll for it.",
-      "descriptionChars": 283,
-      "promptSnippet": "Resume a saved subagent session in a new pane; its result arrives later as a new message",
-      "promptSnippetChars": 88,
+      "description": "Resume a saved subagent session in a new legacy Herdr pane or local Core terminal. Use it to continue a cancelled run or send follow-up work. It does not reattach a retained worktree; continue that work in the existing workspace. The call returns at once and the result arrives later as a message. Do not poll for it.",
+      "descriptionChars": 317,
+      "promptSnippet": "Resume a saved subagent in Herdr or Core; its result arrives later as a new message",
+      "promptSnippetChars": 83,
       "promptGuidelines": null,
       "promptGuidelinesChars": 0,
       "parameters": {
@@ -691,7 +909,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Display name for the terminal tab. Default: 'Resume'",
+            "description": "Display name for the run (and legacy Herdr tab). Default: 'Resume'",
             "type": "string"
           },
           "message": {
@@ -704,7 +922,7 @@
           }
         }
       },
-      "parametersChars": 458,
+      "parametersChars": 472,
       "outputSchema": null,
       "outputSchemaChars": 0,
       "executionMode": null,
@@ -713,7 +931,7 @@
       "hasPrepareArguments": false,
       "hasRenderCall": true,
       "hasRenderResult": true,
-      "totalStaticChars": 829
+      "totalStaticChars": 872
     }
   ]
 }

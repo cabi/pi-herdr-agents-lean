@@ -95,7 +95,7 @@ export function inferOp(
 	if (has("about")) return "help";
 	if (has("sessionPath")) return "resume";
 	if (has("target", "preserve")) return "worktree_remove";
-	if (has("args", "tasks", "tasksMeta")) return "write_task_models";
+	if (has("args", "tasks", "tasksMeta", "tasksThinking")) return "write_task_models";
 	if (has("message") && !has("id", "name")) return "send";
 	if (!args || Object.keys(args).length === 0) {
 		// Zero-argument ops: list and worktree_list. Unique when only one is

@@ -1,6 +1,6 @@
 /**
  * Tests for pi-herdr-agents-lean. Runs the real upstream extension
- * (pi-herdr-agents@3.7.0) against the harness through the lean wrapper.
+ * (pi-herdr-agents@3.12.1) against the harness through the lean wrapper.
  *
  * Covers: registration surface, op forwarding (every op reaches upstream,
  * lean-only fields stripped, write_task_models args merged), help content,
@@ -105,7 +105,7 @@ describe("registration (parent session)", () => {
 		for (const command of ["subagent", "subagents-init", "worktree"]) {
 			expect(harness.commands).toContain(command);
 		}
-		for (const renderer of ["subagent_ping", "subagent_result", "subagent_status"]) {
+		for (const renderer of ["subagent_ping", "subagent_result", "subagent_status", "subagent_notice"]) {
 			expect(harness.renderers).toContain(renderer);
 		}
 	});
@@ -160,7 +160,7 @@ describe("registration (parent session)", () => {
 			.map(([k]) => k);
 		for (const key of withDescription) {
 			expect(
-				["agent", "skills", "tools", "cwd", "fork", "persistent", "interactive", "accept"],
+				["agent", "skills", "tools", "cwd", "fork", "persistent", "notify", "interactive", "accept"],
 			).toContain(key);
 		}
 
@@ -211,6 +211,7 @@ describe("op forwarding", () => {
 		stubForward("subagents_write_task_models", calls);
 		const wtm = {
 			tasks: { coding: ["zai/glm-5.3"] },
+			tasksThinking: { coding: "low" },
 			tasksMeta: { generatedAt: "2026-02-06T00:00:00.000Z", method: "registry-only" },
 		};
 		await harness.callTool("subagent_ops", { op: "write_task_models", args: JSON.stringify(wtm) });
@@ -372,8 +373,8 @@ describe("subagent fill-ins", () => {
 	});
 
 	it("forwards calls unchanged when the arguments are already clean", async () => {
-		await harness.callTool("subagent", { name: "worker", task: "do it" });
-		expect(calls.at(-1)!.args).toEqual({ name: "worker", task: "do it" });
+		await harness.callTool("subagent", { name: "worker", task: "do it", notify: true });
+		expect(calls.at(-1)!.args).toEqual({ name: "worker", task: "do it", notify: true });
 	});
 
 	it("accepts a bare branch string for worktree", async () => {

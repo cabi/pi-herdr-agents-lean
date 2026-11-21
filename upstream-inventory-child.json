@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-08T11:26:15.549Z",
-  "upstreamVersion": "3.8.0",
+  "generatedAt": "2026-11-21T12:22:22.516Z",
+  "upstreamVersion": "3.12.1",
   "scenario": "child",
   "note": "promptGuidelines for `subagent` are captured at registration; upstream splices the same live array at session_start (adds the authenticated model catalog as the last line and swaps the model-choice bullets when task preferences exist).",
   "registrationCalls": [
@@ -51,6 +51,10 @@
     {
       "kind": "renderer",
       "name": "subagent_status"
+    },
+    {
+      "kind": "renderer",
+      "name": "subagent_notice"
     },
     {
       "kind": "renderer",
@@ -134,8 +138,8 @@
     {
       "name": "subagent_cancel",
       "label": "Cancel Subagent",
-      "description": "Cancel a running non-persistent subagent, including an interrupted one. The host stops its process and delivers exactly one cancelled result, with no model fallback, retry, or recovery. Do not poll for it. A plain pane closes. A worktree child keeps the workspace, checkout, commits, and manifest. Returns confirmed, requested (launch still in flight), unconfirmed (still running; call again), or already-terminal. Persistent specialists are rejected; use subagent_stop.",
-      "descriptionChars": 470,
+      "description": "Cancel a running non-persistent subagent, including an interrupted one. The host stops its process and delivers exactly one cancelled result, with no model fallback, retry, or recovery. Do not poll for it. A legacy pane closes; Core confirms exit and removes its terminal record after delivery. A worktree child keeps the workspace, checkout, commits, and manifest. Returns confirmed, requested (launch still in flight), unconfirmed (still running; call again), or already-terminal. Persistent specialists are rejected; use subagent_stop.",
+      "descriptionChars": 538,
       "promptSnippet": "Cancel a running non-persistent subagent; one cancelled result arrives later",
       "promptSnippetChars": 76,
       "promptGuidelines": null,
@@ -162,7 +166,7 @@
       "hasPrepareArguments": false,
       "hasRenderCall": true,
       "hasRenderResult": true,
-      "totalStaticChars": 732
+      "totalStaticChars": 800
     },
     {
       "name": "subagents_list",
@@ -191,10 +195,10 @@
     {
       "name": "subagent_resume",
       "label": "Resume Subagent",
-      "description": "Resume a saved subagent session in a new terminal pane, to continue a cancelled run or send follow-up work. It does not reattach a retained worktree; continue that work in the existing workspace. The call returns at once and the result arrives later as a message. Do not poll for it.",
-      "descriptionChars": 283,
-      "promptSnippet": "Resume a saved subagent session in a new pane; its result arrives later as a new message",
-      "promptSnippetChars": 88,
+      "description": "Resume a saved subagent session in a new legacy Herdr pane or local Core terminal. Use it to continue a cancelled run or send follow-up work. It does not reattach a retained worktree; continue that work in the existing workspace. The call returns at once and the result arrives later as a message. Do not poll for it.",
+      "descriptionChars": 317,
+      "promptSnippet": "Resume a saved subagent in Herdr or Core; its result arrives later as a new message",
+      "promptSnippetChars": 83,
       "promptGuidelines": null,
       "promptGuidelinesChars": 0,
       "parameters": {
@@ -208,7 +212,7 @@
             "type": "string"
           },
           "name": {
-            "description": "Display name for the terminal tab. Default: 'Resume'",
+            "description": "Display name for the run (and legacy Herdr tab). Default: 'Resume'",
             "type": "string"
           },
           "message": {
@@ -221,7 +225,7 @@
           }
         }
       },
-      "parametersChars": 458,
+      "parametersChars": 472,
       "outputSchema": null,
       "outputSchemaChars": 0,
       "executionMode": null,
@@ -230,7 +234,7 @@
       "hasPrepareArguments": false,
       "hasRenderCall": true,
       "hasRenderResult": true,
-      "totalStaticChars": 829
+      "totalStaticChars": 872
     }
   ]
 }

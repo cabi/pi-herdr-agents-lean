@@ -19,12 +19,12 @@ import type { SubagentOp } from "./ops.ts";
 
 export function leanSubagentDescription(): string {
 	return [
-		"Spawn a sub-agent in a dedicated pane, or an isolated managed worktree when `worktree` is set. Plain panes suit read-only work and a single sequential writer; parallel independent writers each get a worktree from committed HEAD (uncommitted parent changes not copied), kept for review and inspected with a read-only agent (`cwd` at its path). Fire-and-forget: the result arrives later as a steer message that starts a new turn — end the turn or do other work; don't poll (loops, sleep, tail, status checks) or fabricate results.",
+		"Spawn a sub-agent in a Herdr pane (a background Core terminal when Herdr Core is the configured backend) or an isolated managed worktree when `worktree` is set (legacy Herdr only). Ordinary children suit read-only work and a single sequential writer; parallel independent writers each get a worktree from committed HEAD (uncommitted parent changes not copied), kept for review and inspected with a read-only agent (`cwd` at its path). Fire-and-forget: the result arrives later as a steer message that starts a new turn — end the turn or do other work; don't poll (loops, sleep, tail, status checks) or fabricate results.",
 	].join("\n\n");
 }
 
 export const LEAN_SUBAGENT_SNIPPET =
-	"Spawn a sub-agent in a pane or managed worktree; async — the result arrives as a new turn";
+	"Spawn a sub-agent in a pane or worktree; async — its result arrives as a new turn";
 
 /**
  * Lean routing guidelines, re-worded from upstream semantics. The model
@@ -39,7 +39,7 @@ export function leanSubagentGuidelines(
 	const guidelines = upstreamGuidelines ?? [];
 	const rules = [
 		"Coordinate subagent work: give each child one bounded outcome — goal, allowed files, verification, whether to commit — keep dependent writes sequential, parallelize only independent tasks. Children are leaves: no pushing, merging, deploying, or orchestrating further agents unless the task authorizes it; the parent owns integration and verification.",
-		"Set both `model` and `thinking` per child: an exact authenticated provider/model-id (never an alias), `task:<category>` to expand configured candidates, or a comma-separated fallback list (worktrees use only the first entry; fallback lists don't combine with worktrees). Match thinking to difficulty: minimal/low for mechanical work, medium for ordinary implementation or review, high+ for architecture, security, hard diagnosis. Omitting both inherits the parent runtime — a discouraged fallback for orchestrated children.",
+		"Set both `model` and `thinking` per child: an exact authenticated provider/model-id (never an alias), `task:<category>` to expand configured candidates, or a comma-separated fallback list (worktrees use only the first entry; fallback lists don't combine with worktrees). Match thinking to difficulty: minimal/low for mechanical work, medium for ordinary implementation or review, high+ for architecture, security, hard diagnosis. Without configured model or thinking defaults, omitted fields inherit the parent runtime — a discouraged fallback for orchestrated children.",
 		"Ordinary review prefers a different authenticated model family; a same-family reviewer in a fresh standalone session is a last resort — disclose that isolation, and never use it for cross-family verification.",
 		rosterRule(guidelines),
 	];
@@ -97,6 +97,9 @@ export function leanSubagentSchema(upstreamSchema: any): any {
 	if (props?.fork) props.fork.description = "true = full-context fork, false = standalone";
 	if (props?.persistent)
 		props.persistent.description = "specialist kept alive between tasks";
+	if (props?.notify)
+		props.notify.description =
+			"persistent only: the specialist gains caller_notify and can wake the parent between tasks (rate-limited)";
 	if (props?.interactive)
 		props.interactive.description = "user-driven pane; parent not woken on stall/recovery";
 	if (props?.accept) {
@@ -116,10 +119,10 @@ const OPS_BULLETS: Record<Exclude<SubagentOp, "help">, string> = {
 	cancel: "cancel a running ordinary subagent (`id` or `name`); one cancelled result is delivered, no retry or recovery; persistent specialists need `stop`",
 	send: "deliver one follow-up task (`message`, plus `id` or `name`) to an idle persistent specialist; busy ones reject it and nothing is queued",
 	stop: "gracefully stop a persistent specialist after its active task settles",
-	resume: "resume a session .jsonl in a new pane (`sessionPath`); fire-and-forget like spawn; a worktree-bound child continues in its existing workspace",
+	resume: "resume a session .jsonl in a new pane or Core terminal (`sessionPath`); fire-and-forget like spawn; a worktree-bound child continues in its existing workspace",
 	worktree_list: "inventory of managed worktrees, including cross-session orphans; read-only",
 	worktree_remove: "remove one managed worktree by exact path, branch, or workspace id (`target`); branches and commits are kept; dirty work needs `preserve: true` for a WIP commit",
-	write_task_models: "atomically replace models.tasks / models.tasksMeta in the durable agent config (categories: coding, review, recon, qa, architecture, docs); parameters go in `args` as a JSON string; see `help` for the full schema",
+	write_task_models: "atomically replace models.tasks / models.tasksThinking / models.tasksMeta in the durable agent config (categories: coding, review, recon, qa, architecture, docs) after a before/after diff the user must approve in a dialog; parameters go in `args` as a JSON string; see `help` for the full schema",
 };
 
 export function leanOpsDescription(available: readonly SubagentOp[]): string {

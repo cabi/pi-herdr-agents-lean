@@ -12,10 +12,12 @@
  *   `op` parameter plus `help`) — with lean descriptions/schemas while
  *   execute/render plumbing forwards to the captured definitions.
  * - `setActiveTools` is intercepted and blocked: the lean tool list is
- *   registered once and stays fixed for the whole session. Upstream 3.8.0
- *   calls it for deferred-tool reachability and task-model writer
- *   activation; under lean both paths resolve without it (see
- *   makeUpstreamPi), so the guard holds the lean surface anyway.
+ *   registered once and stays fixed for the whole session. Upstream has
+ *   called it since 3.8.0 (deferred-tool reachability, task-model writer
+ *   activation) and 3.12.1 adds a session_start releaseWriterAfterInit that
+ *   fires when the writer registry is unblocked; under lean the activation
+ *   stays blocked, so the release never runs (see makeUpstreamPi) and the
+ *   guard holds the lean surface anyway.
  * - secondary in-process loads return before touching upstream: only the
  *   first (owner) session initializes upstream and populates the capture
  *   map. A foreign in-process bind (e.g. pi-maestro's SDK children, which
@@ -125,13 +127,18 @@ export function makeUpstreamPi(
 			if (prop === "setActiveTools") {
 				// Block tool-list mutations: the lean pair is registered once and
 				// must stay the surface the model sees for the whole session.
-				// Upstream 3.8.0 calls this (deferred-tool reachability at
-				// session_start, task-models writer activation); under lean the
-				// reachability check finds none of its own registrations alive
-				// (identity of the parameters object never matches the rebuilt
-				// lean schemas) and returns early, and the blocked writer
-				// activation makes /subagents-init report a clear cancel, so
-				// both call sites are neutralized without this guard firing.
+				// Upstream has called this since 3.8.0 (deferred-tool
+				// reachability at session_start, task-models writer
+				// activation, and since 3.12.1 a session_start
+				// releaseWriterAfterInit when the writer registry is
+				// unblocked); under lean the reachability check finds none
+				// of its own registrations alive (identity of the
+				// parameters object never matches the rebuilt lean
+				// schemas) and returns early, the blocked writer
+				// activation makes /subagents-init report a clear cancel,
+				// and the writer release needs an unblocked registry, so
+				// every call site is neutralized without this guard
+				// firing.
 				return (_names: string[]) => {
 					// Deliberately not forwarded.
 				};
@@ -316,7 +323,7 @@ function forwardedOpsArgs(op: SubagentOp, args: Record<string, unknown>): Record
 		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
 			leanError("[E_LEAN_ARGS] 'args' must decode to a JSON object (write_task_models parameters).");
 		}
-		const direct = pick(["tasks", "tasksMeta", "expectedConfigRevision", "basis"]);
+		const direct = pick(["tasks", "tasksMeta", "tasksThinking", "expectedConfigRevision", "basis"]);
 		return { ...(parsed as Record<string, unknown>), ...direct };
 	}
 	if (args.args !== undefined) {
