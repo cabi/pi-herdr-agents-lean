@@ -82,7 +82,7 @@ Most upstream updates only change internal logic, so upgrading the dependency is
 ## Development
 
 ```sh
-npm test            # 38 tests: forwarding, help, fill-ins, stability, catalog + roster guidelines, child sessions
+npm test            # 39 tests: forwarding, help, fill-ins, stability, catalog + roster guidelines, child sessions
 npm install
 npm run typecheck
 npm run inventory   # regenerate upstream-inventory.json (+ SCENARIO=child for the child file)

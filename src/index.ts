@@ -49,10 +49,6 @@
  * At session_start (after upstream's own handler has spliced the live
  * model-catalog line into the upstream guidelines) the lean tools are
  * re-registered under the same names with refreshed texts — the names the
- * model sees never change mid-session. When pi resolved model scoping
- * At session_start (after upstream's own handler has spliced the live
- * model-catalog line into the upstream guidelines) the lean tools are
- * re-registered under the same names with refreshed texts — the names the
  * model sees never change mid-session. Upstream scopes that catalog to the
  * session-enabled models itself (since 3.6.0), so the line is carried into
  * the lean guidelines verbatim.
